@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>小唯智学学生端</title>
+    <style>
+      :root {
+        --bg: #f7f8ff;
+        --bg-soft: #fbfbff;
+        --card: #ffffff;
+        --line: #e7eaff;
+        --text: #1f2a44;
+        --subtext: #73809f;
+        --primary: #5758f6;
+        --primary-deep: #4543d8;
+        --primary-soft: #f0edff;
+        --blue-soft: #eef3ff;
+        --green: #24c48e;
+        --green-soft: #e8faf3;
+        --orange: #f4a632;
+        --orange-soft: #fff3df;
+        --red: #ff697a;
+        --red-soft: #ffedf0;
+        --shadow: 0 14px 36px rgba(87, 88, 246, 0.08);
+        --shadow-soft: 0 8px 20px rgba(87, 88, 246, 0.06);
+        --radius-lg: 22px;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top left, rgba(107, 139, 255, 0.14), transparent 26%),
+          radial-gradient(circle at top right, rgba(62, 209, 169, 0.1), transparent 22%),
+          linear-gradient(180deg, #fcfcff 0%, #f6f7ff 38%, #f8faff 100%);
+        color: var(--text);
+        font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      body { display: flex; justify-content: center; padding: 18px 12px 40px; }
+      button, input, select, textarea { font: inherit; }
+      button { border: none; background: none; cursor: pointer; }
+      .device {
+        width: min(100%, 440px);
+        background: rgba(255, 255, 255, 0.76);
+        border-radius: 34px;
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.84);
+        box-shadow: 0 24px 64px rgba(44, 52, 92, 0.14);
+        backdrop-filter: blur(18px);
+      }
+      .app {
+        min-height: 900px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        background: linear-gradient(180deg, #fefeff 0%, #f6f8ff 100%);
+      }
+      .status-bar {
+        height: 30px;
+        padding: 0 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--subtext);
+      }
+      .app-header {
+        padding: 8px 18px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .app-header h1 { margin: 0; font-size: 24px; font-weight: 700; }
+      .app-header p { margin: 4px 0 0; color: var(--subtext); font-size: 13px; }
+      .icon-group, .badge-row, .filter-row, .action-row, .list-stack { display: flex; gap: 10px; flex-wrap: wrap; }
+      .icon-btn, .tool-btn {
+        width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line); background: rgba(255, 255, 255, 0.96); box-shadow: var(--shadow-soft); color: var(--primary);
+      }
+      .main { padding: 0 16px 132px; }
+      .screen { display: none; animation: fadeIn .22s ease; }
+      .screen.active { display: block; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+      .hero, .card, .resource-card, .paper-card, .question-card, .summary-card, .login-card {
+        background: var(--card);
+        border: 1px solid rgba(231, 234, 255, 0.96);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+      }
+      .hero {
+        padding: 18px;
+        background:
+          radial-gradient(circle at top right, rgba(104, 109, 255, 0.14), transparent 34%),
+          linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+      }
+      .hero-title { margin: 10px 0 8px; font-size: 23px; line-height: 1.35; font-weight: 700; word-break: break-word; }
+      .section { margin-top: 18px; }
+      .section-head, .list-head, .item-row, .profile-row, .question-head, .paper-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+      .section-head { margin-bottom: 12px; }
+      .section-title { margin: 0; font-size: 20px; font-weight: 700; word-break: break-word; }
+      .subtle, .meta, .helper { color: var(--subtext); font-size: 13px; line-height: 1.65; }
+      .badge, .chip {
+        height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 13px; white-space: nowrap;
+      }
+      .primary { background: var(--primary-soft); color: var(--primary); }
+      .blue { background: var(--blue-soft); color: #4e7ff4; }
+      .green { background: var(--green-soft); color: var(--green); }
+      .orange { background: var(--orange-soft); color: #d88a10; }
+      .red { background: var(--red-soft); color: var(--red); }
+      .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+      .quick-item {
+        padding: 14px 8px; border-radius: 20px; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--line);
+        box-shadow: var(--shadow-soft); text-align: center; color: var(--text);
+      }
+      .quick-item b { display: block; margin-top: 8px; font-size: 13px; }
+      .home-top-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        margin: 0 -16px 12px;
+        padding: 0 16px 12px;
+        background: linear-gradient(180deg, rgba(247,248,255,.98) 0%, rgba(247,248,255,.94) 76%, rgba(247,248,255,0) 100%);
+        backdrop-filter: blur(14px);
+      }
+      .home-profile-card {
+        padding: 14px 16px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #fff 0%, #f8f7ff 100%);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-soft);
+      }
+      .identity-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .identity-main {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .avatar-mini {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #6976ff, #53c8a1);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        flex: none;
+      }
+      .identity-text strong {
+        display: block;
+        font-size: 16px;
+      }
+      .identity-text span,
+      .identity-date {
+        color: var(--subtext);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .search-row {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr 48px;
+        gap: 10px;
+      }
+      .search-shell {
+        position: relative;
+      }
+      .search-shell::before {
+        content: "⌕";
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--subtext);
+        font-size: 14px;
+      }
+      .search-shell input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px 0 38px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--text);
+      }
+      .notice-btn {
+        position: relative;
+      }
+      .notice-badge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .todo-stack {
+        display: grid;
+        gap: 12px;
+      }
+      .data-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .mini-data-card {
+        padding: 14px 12px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #fff 0%, #fafbff 100%);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-soft);
+      }
+      .mini-data-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 18px;
+      }
+      .helper-card {
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #fff 0%, #fafbff 100%);
+      }
+      .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+      .summary-card { padding: 14px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.95); }
+      .summary-card strong { display: block; margin-top: 8px; font-size: 20px; }
+      .card, .paper-card, .question-card, .login-card { padding: 16px; }
+      .button-primary, .button-soft, .button-line {
+        height: 46px; padding: 0 18px; border-radius: 16px; font-size: 15px; font-weight: 700;
+      }
+      .action-row > .button-primary,
+      .action-row > .button-soft,
+      .action-row > .button-line {
+        flex: 1 1 140px;
+      }
+      .button-primary { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-deep)); box-shadow: 0 12px 24px rgba(87, 88, 246, 0.24); }
+      .button-soft { color: var(--primary); background: var(--primary-soft); }
+      .button-line { color: var(--text); background: #fff; border: 1px solid var(--line); }
+      .link-btn { color: var(--primary); font-size: 13px; font-weight: 600; }
+      .notice, .analysis, .warning { padding: 14px 16px; border-radius: 18px; font-size: 14px; line-height: 1.65; }
+      .notice { background: linear-gradient(90deg, rgba(36, 196, 142, 0.12), rgba(255, 255, 255, 0.92)); border-left: 4px solid var(--green); }
+      .analysis { background: linear-gradient(90deg, rgba(87, 88, 246, 0.1), rgba(255, 255, 255, 0.94)); border-left: 4px solid var(--primary); }
+      .warning { background: linear-gradient(90deg, rgba(255, 105, 122, 0.12), rgba(255, 255, 255, 0.94)); border-left: 4px solid var(--red); }
+      .bar { height: 8px; background: #e8ebf5; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+      .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22c58f, #29d5a5); }
+      .paper-card { background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%); }
+      .paper-title, .question-title, .resource-title { margin: 10px 0 6px; font-size: 17px; font-weight: 700; line-height: 1.55; word-break: break-word; }
+      .option-list { display: grid; gap: 10px; margin-top: 16px; }
+      .option {
+        padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: #fff; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--text);
+      }
+      .option.active { border-color: rgba(87, 88, 246, 0.36); background: var(--primary-soft); }
+      .option.correct { border-color: rgba(36, 196, 142, 0.42); background: var(--green-soft); }
+      .option.wrong { border-color: rgba(255, 105, 122, 0.4); background: var(--red-soft); }
+      .option-code {
+        width: 30px; height: 30px; flex: none; border-radius: 999px; background: #f4f5ff; color: var(--primary);
+        display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
+      }
+      .question-card { margin-top: 14px; }
+      .answer-panel { margin-top: 14px; display: none; }
+      .answer-panel.show { display: block; }
+      .input, .textarea {
+        width: 100%; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 16px; padding: 14px 16px; outline: none;
+      }
+      .textarea { min-height: 112px; resize: vertical; }
+      .pill-tabs { display: flex; background: #f1f3ff; border-radius: 999px; padding: 4px; gap: 4px; }
+      .pill-tabs button { flex: 1; height: 38px; border-radius: 999px; color: var(--subtext); font-weight: 700; }
+      .pill-tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 8px 18px rgba(87, 88, 246, 0.12); }
+      .resource-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .resource-card { overflow: hidden; }
+      .resource-cover { height: 94px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #fff; }
+      .cover-blue { background: linear-gradient(135deg, #bdd3ff, #7ea2ff); }
+      .cover-purple { background: linear-gradient(135deg, #eadcff, #ab7cff); }
+      .cover-green { background: linear-gradient(135deg, #d5f7e6, #5fd09d); }
+      .cover-red { background: linear-gradient(135deg, #ffd7dc, #ff7b87); }
+      .resource-body { padding: 14px; }
+      .resource-meta { color: var(--subtext); font-size: 13px; }
+      .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .trend-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        align-items: end;
+        height: 170px;
+        margin-top: 16px;
+      }
+      .trend-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .trend-bar {
+        width: 100%;
+        border-radius: 14px 14px 6px 6px;
+        background: linear-gradient(180deg, rgba(87, 88, 246, 0.32), rgba(87, 88, 246, 0.86));
+        min-height: 24px;
+      }
+      .trend-label {
+        color: var(--subtext);
+        font-size: 11px;
+      }
+      .insight-list {
+        display: grid;
+        gap: 12px;
+      }
+      .insight-item {
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #fff 0%, #fafbff 100%);
+      }
+      .login-screen { padding: 18px 16px 90px; }
+      .login-banner {
+        height: 220px; border-radius: 26px; background:
+          radial-gradient(circle at top right, rgba(255, 255, 255, 0.28), transparent 34%),
+          linear-gradient(135deg, #6268ff 0%, #5c56f4 48%, #3ccaa1 100%);
+        color: #fff; padding: 22px 20px; box-shadow: 0 18px 34px rgba(87, 88, 246, 0.22);
+      }
+      .login-banner h2 { margin: 18px 0 8px; font-size: 28px; line-height: 1.3; }
+      .login-card { margin-top: -28px; position: relative; }
+      .field { margin-top: 12px; }
+      .field label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--subtext); }
+      .timeline-card, .mistake-card {
+        padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%); box-shadow: var(--shadow-soft);
+      }
+      .timeline-card + .timeline-card, .mistake-card + .mistake-card { margin-top: 12px; }
+      .mistake-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .mistake-select {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        color: var(--subtext);
+        font-size: 13px;
+      }
+      .mistake-select input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary);
+      }
+      .bottom-nav {
+        position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px;
+        border-radius: 24px; background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(231, 234, 255, 0.9); box-shadow: 0 14px 30px rgba(87, 88, 246, 0.12); backdrop-filter: blur(18px);
+      }
+      .nav-btn {
+        min-height: 64px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--subtext); font-size: 11px; font-weight: 700;
+      }
+      .nav-btn span:last-child {
+        line-height: 1.1;
+      }
+      .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+      .hidden-nav { display: none; }
+      .drawer {
+        position: fixed; left: 50%; bottom: 0; width: min(100%, 440px); transform: translateX(-50%) translateY(110%); transition: .24s ease; z-index: 40; padding: 0 12px 12px;
+      }
+      .drawer.show { transform: translateX(-50%) translateY(0); }
+      .drawer-card {
+        background: rgba(255, 255, 255, 0.98); border-radius: 26px 26px 18px 18px; border: 1px solid var(--line); box-shadow: 0 -10px 32px rgba(39, 47, 85, 0.12); padding: 18px 16px 22px;
+      }
+      .toast {
+        position: fixed; left: 50%; bottom: 122px; transform: translateX(-50%) translateY(16px); background: rgba(31, 42, 68, 0.92); color: #fff;
+        padding: 12px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s ease; z-index: 50;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (max-width: 480px) {
+        body { padding: 0; }
+        .device { width: 100%; border: none; padding: 0; border-radius: 0; box-shadow: none; }
+        .app { min-height: 100vh; border-radius: 0; }
+        .app-header {
+          padding: 10px 14px 12px;
+        }
+        .main {
+          padding: 0 14px 136px;
+        }
+        .section-head,
+        .list-head,
+        .item-row,
+        .profile-row,
+        .question-head,
+        .paper-head {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .summary-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .quick-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .data-grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .resource-grid,
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+        .trend-grid {
+          grid-template-columns: repeat(7, minmax(0, 1fr));
+          gap: 6px;
+        }
+        .home-top-sticky {
+          margin: 0 -14px 12px;
+          padding: 0 14px 12px;
+        }
+        .bottom-nav {
+          left: 10px;
+          right: 10px;
+          bottom: 10px;
+        }
+      }
+      @media (max-width: 360px) {
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+        .button-primary,
+        .button-soft,
+        .button-line {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="device">
+      <div class="app">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>5G · 96%</span>
+        </div>
+        <header class="app-header" id="topbar">
+          <div>
+            <h1 id="pageTitle">登录</h1>
+            <p id="pageSubtitle">进入 24计算机1班 的学习空间</p>
+          </div>
+          <div class="icon-group">
+            <button class="icon-btn" id="messageBtn">✦</button>
+            <button class="icon-btn" id="resourceBtn">⌘</button>
+          </div>
+        </header>
+        <main class="main">
+          <section class="screen active" data-screen="login">
+            <div class="login-screen">
+              <div class="login-banner">
+                <span class="badge" style="background: rgba(255,255,255,.18); color: #fff">中职学校学习平台</span>
+                <h2>小唯智学学生端</h2>
+                <p style="margin: 0; color: rgba(255,255,255,.88); line-height: 1.7">面向高中与中职学生的练习、作业、考试、错题和资源一体化学习工具。</p>
+              </div>
+              <div class="login-card">
+                <div class="badge-row">
+                  <span class="badge primary">模拟账号已预置</span>
+                  <span class="badge green">24计算机1班</span>
+                </div>
+                <div class="field">
+                  <label for="loginPhone">手机号</label>
+                  <input class="input" id="loginPhone" value="13800138000" />
+                </div>
+                <div class="field">
+                  <label for="loginPassword">密码</label>
+                  <input class="input" id="loginPassword" value="123456" type="password" />
+                </div>
+                <div class="field">
+                  <label for="loginCode">班级码</label>
+                  <input class="input" id="loginCode" value="JS24-01" />
+                </div>
+                <div class="analysis" style="margin-top: 14px">当前模拟身份：江小唯，2024级计算机应用专业，24计算机1班，班主任：陈老师，主修课程含计算机基础、程序设计、数学、英语。</div>
+                <div class="action-row">
+                  <button class="button-primary" id="loginSubmit" style="width: 100%">登录进入学习空间</button>
+                  <button class="button-soft" id="tourLogin" style="width: 100%">游客体验资源页</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="screen" data-screen="home">
+            <div class="home-top-sticky">
+              <div class="home-profile-card">
+                <div class="identity-row">
+                  <button class="identity-main" data-route="profile" style="text-align:left">
+                    <span class="avatar-mini">唯</span>
+                    <span class="identity-text">
+                      <strong>江小唯</strong>
+                      <span id="studentClassBadge">24计算机1班</span>
+                    </span>
+                  </button>
+                  <div class="identity-date">2026-03-25<br />星期三</div>
+                </div>
+                <div class="search-row">
+                  <div class="search-shell">
+                    <input id="globalSearchInput" placeholder="搜索知识点、题目、作业、错题内容" />
+                  </div>
+                  <button class="icon-btn notice-btn" data-action="open-home-messages">
+                    铃
+                    <span class="notice-badge">4</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">紧急待办</h2>
+                <span class="badge red">优先处理</span>
+              </div>
+              <div class="todo-stack">
+                <div class="paper-card">
+                  <div class="paper-head">
+                    <div class="badge-row">
+                      <span class="badge blue">程序设计基础</span>
+                      <span class="badge red">2小时内截止</span>
+                    </div>
+                    <span class="meta">剩余 1小时26分</span>
+                  </div>
+                  <div class="paper-title">流程图与算法练习作业</div>
+                  <div class="subtle">最近待交作业优先展示在这里，支持一键进入作业答题页。</div>
+                  <div class="action-row">
+                    <button class="button-primary" data-action="open-homework-answer">立即答题</button>
+                    <button class="button-line" data-action="view-homework-requirement">查看要求</button>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="item-row">
+                    <div>
+                      <strong id="summaryHomework">待批阅任务</strong>
+                      <div class="subtle">已提交待老师批阅 2 项，批阅完成后可查看成绩与评语。</div>
+                    </div>
+                    <span class="badge orange">2 项</span>
+                  </div>
+                  <div class="action-row">
+                    <button class="button-soft" data-action="view-homework-status">查看成绩入口</button>
+                  </div>
+                </div>
+                <div class="warning">
+                  当前有 1 项逾期未交作业，老师已开放补交通道，可尽快处理避免影响平时成绩。
+                  <div class="action-row" style="margin-top: 12px">
+                    <button class="button-line" data-action="apply-homework-late">申请补交</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">学情速览</h2>
+                <button class="link-btn" data-route="analytics">查看详情</button>
+              </div>
+              <div class="data-grid-3">
+                <button class="mini-data-card" data-route="analytics" style="text-align:left">
+                  <span class="helper">今日学习数据</span>
+                  <strong id="summaryPractice">18 题</strong>
+                  <div class="subtle">练习 42 分钟 · 作业完成 1 / 2</div>
+                </button>
+                <button class="mini-data-card" data-route="analytics" style="text-align:left">
+                  <span class="helper">知识点掌握概览</span>
+                  <strong>74%</strong>
+                  <div class="subtle">薄弱学科：数学 · 薄弱点：概率计算</div>
+                  <div class="bar"><span style="width: 74%"></span></div>
+                </button>
+                <button class="mini-data-card" data-route="mistakes" style="text-align:left">
+                  <span class="helper">错题待复盘</span>
+                  <strong id="summaryMistakes">9 题</strong>
+                  <div class="subtle">近7天新增 4 题，一键进入错题本整理</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">快捷入口</h2>
+                <span class="badge primary">高频功能直达</span>
+              </div>
+              <div class="quick-grid">
+                <button class="quick-item" data-route="practice"><div>练</div><b>自主练习</b></button>
+                <button class="quick-item" data-route="mistakes"><div>错</div><b>错题本</b></button>
+                <button class="quick-item" data-route="tasks"><div>考</div><b>考试中心</b></button>
+                <button class="quick-item" data-route="analytics"><div>析</div><b>学情分析</b></button>
+                <button class="quick-item" data-action="start-mistake-repractice"><div>重</div><b>错题重做</b></button>
+                <button class="quick-item" data-route="practice"><div>推</div><b>推题练习</b></button>
+                <button class="quick-item" data-action="open-favorites"><div>藏</div><b>收藏题目</b></button>
+                <button class="quick-item" data-action="open-draft-paper"><div>稿</div><b>草稿纸</b></button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">个性化推荐</h2>
+                <button class="link-btn" data-route="resources">查看更多</button>
+              </div>
+              <div class="list-stack">
+                <div class="helper-card">
+                  <div class="item-row">
+                    <div>
+                      <strong>薄弱知识点推题</strong>
+                      <div class="subtle">概率计算 · 推荐基础练习 6 题 · 目标：先把基础正确率稳定到 80%</div>
+                    </div>
+                    <span class="badge red">推荐练习</span>
+                  </div>
+                  <div class="action-row">
+                    <button class="button-primary" data-route="practice">开始巩固</button>
+                  </div>
+                </div>
+                <div class="helper-card">
+                  <div class="item-row">
+                    <div>
+                      <strong>每日一练</strong>
+                      <div class="subtle">今日已准备 8 题轻量练习，适合课间和放学后快速完成。</div>
+                    </div>
+                    <span class="badge green">待打卡</span>
+                  </div>
+                  <div class="action-row">
+                    <button class="button-soft" data-action="open-practice-answer">立即完成</button>
+                  </div>
+                </div>
+                <div class="helper-card">
+                  <div class="item-row">
+                    <div>
+                      <strong>错题复盘推荐</strong>
+                      <div class="subtle">推荐近30天高频错题和未掌握错题，帮助减少重复失分。</div>
+                    </div>
+                    <span class="badge orange">优先复盘</span>
+                  </div>
+                  <div class="action-row">
+                    <button class="button-soft" data-route="mistakes">去复盘</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">辅助提醒</h2>
+              </div>
+              <div class="list-stack">
+                <div class="helper-card">
+                  <strong>学习小贴士</strong>
+                  <div class="subtle">解流程图题时先找开始与结束，再看判断节点和循环路径，能明显减少审题错误。</div>
+                </div>
+                <div class="helper-card">
+                  <strong>系统公告</strong>
+                  <div class="subtle">班级通知：本周五第 8 节在实训楼 302 机房进行计算机基础随堂测试，请提前 10 分钟到场。</div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="screen" data-screen="home-legacy" style="display:none">
+            <div class="hero">
+              <div class="item-row">
+                <span class="badge primary" id="studentClassBadge">24计算机1班</span>
+                <span class="badge green" id="learningScore">综合学习评分 87</span>
+              </div>
+              <div class="hero-title">今天先完成程序设计练习，再把错题本里的数学概率题复盘掉</div>
+              <p class="subtle">你是 2024 级计算机应用专业学生，近 7 天练习完成率 91%，但“概率计算”和“流程图逻辑”仍是薄弱点。首页优先聚焦练习、错题和待完成作业。</p>
+              <div class="summary-grid">
+                <div class="summary-card"><span class="helper">待完成作业</span><strong id="summaryHomework">3 项</strong></div>
+                <div class="summary-card"><span class="helper">待复盘错题</span><strong id="summaryMistakes">9 题</strong></div>
+                <div class="summary-card"><span class="helper">今日练习</span><strong id="summaryPractice">18 题</strong></div>
+              </div>
+              <div class="quick-grid">
+                <button class="quick-item" data-route="practice"><div>⚡</div><b>继续练习</b></button>
+                <button class="quick-item" data-route="mistakes"><div>📚</div><b>错题本</b></button>
+                <button class="quick-item" data-route="tasks"><div>📝</div><b>待做作业</b></button>
+                <button class="quick-item" data-route="resources"><div>▤</div><b>学习资源</b></button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">重点练习</h2>
+                <button class="link-btn" data-route="practice">进入练习页</button>
+              </div>
+              <div class="paper-card">
+                <div class="paper-head">
+                  <div class="badge-row">
+                    <span class="badge blue">程序设计基础</span>
+                    <span class="badge orange">限时练习</span>
+                  </div>
+                  <span class="meta">20 分钟</span>
+                </div>
+                <div class="paper-title">流程图与算法逻辑强化练习</div>
+                <div class="meta">共 12 题 · 单选/判断/简答混合 · 上次做到第 6 题</div>
+                <div class="bar"><span style="width: 50%"></span></div>
+                <div class="action-row">
+                  <button class="button-soft" data-action="continue-last-practice">恢复进度</button>
+                  <button class="button-primary" data-action="open-practice-answer">继续答题</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">错题本提醒</h2>
+                <button class="link-btn" data-route="mistakes">查看全部</button>
+              </div>
+              <div class="card">
+                <div class="item-row">
+                  <div>
+                    <strong>数学概率计算</strong>
+                    <div class="subtle">连续 3 次低于 60%，建议优先做基础题</div>
+                  </div>
+                  <span class="badge red">薄弱预警</span>
+                </div>
+                <div class="bar"><span style="width: 48%"></span></div>
+                <div class="action-row">
+                  <button class="button-soft" data-route="mistakes">进入错题本</button>
+                  <button class="button-primary" data-action="start-mistake-repractice">错题重做</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">今日资源推荐</h2>
+                <button class="link-btn" data-route="resources">资源中心</button>
+              </div>
+              <div class="resource-grid" id="homeResourceGrid"></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="practice">
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">练习中心</h2>
+                <span class="badge green">支持保存进度</span>
+              </div>
+              <div class="card">
+                <div class="filter-row">
+                  <span class="chip primary">中职</span>
+                  <span class="chip blue">程序设计基础</span>
+                  <span class="chip orange">基础 + 提升</span>
+                  <span class="chip green">单选 / 判断 / 简答</span>
+                </div>
+                <div class="pill-tabs" id="practiceModeTabs" style="margin-top: 14px">
+                  <button class="active" data-mode="quick">快速刷题</button>
+                  <button data-mode="mock">模拟练习</button>
+                  <button data-mode="timed">限时练习</button>
+                </div>
+                <div class="analysis" style="margin-top: 14px" id="practiceModeTip">当前模式：快速刷题。单题提交后立即查看答案与解析，适合课间碎片化练习。</div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="paper-card">
+                <div class="paper-head">
+                  <div class="badge-row">
+                    <span class="badge blue" id="practiceSubjectBadge">程序设计基础</span>
+                    <span class="badge primary" id="practiceModeBadge">快速刷题</span>
+                  </div>
+                  <span class="meta" id="practiceSavedInfo">已保存 6 / 12 题</span>
+                </div>
+                <div class="paper-title" id="practiceSetTitle">流程图与算法逻辑强化练习</div>
+                <div class="meta">支持退出保存进度、收藏、标记疑难和错题整理</div>
+                <div class="action-row">
+                  <button class="button-soft" data-action="open-practice-answer">进入答题页</button>
+                  <button class="button-line" data-action="reset-practice">重置本组练习</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="stats-grid">
+                <div class="summary-card"><span class="helper">本周练习</span><strong id="practiceWeeklyCount">72 题</strong></div>
+                <div class="summary-card"><span class="helper">正确率</span><strong id="practiceAccuracy">76%</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="practice-answer">
+            <div class="section">
+              <div class="paper-card">
+                <div class="paper-head">
+                  <div class="badge-row">
+                    <span class="badge blue">练习答题</span>
+                    <span class="badge primary" id="answerProgressBadge">1 / 3</span>
+                  </div>
+                  <span class="meta" id="answerTimerText">已用时 02:18</span>
+                </div>
+                <div class="paper-title" id="practiceAnswerPaperTitle">程序设计基础强化练习</div>
+                <div class="meta">退出后会自动保存当前题目与已答内容，重新进入可继续。</div>
+              </div>
+            </div>
+
+            <div class="question-card">
+              <div class="question-head">
+                <div>
+                  <div class="badge-row">
+                    <span class="badge blue" id="practiceQuestionType">单选题</span>
+                    <span class="badge orange" id="practiceQuestionDifficulty">基础</span>
+                  </div>
+                  <div class="question-title" id="practiceQuestionTitle"></div>
+                </div>
+                <div class="meta" id="questionSavedText">未提交</div>
+              </div>
+              <div id="practiceObjectiveWrap"><div class="option-list" id="practiceOptionList"></div></div>
+              <div id="practiceSubjectiveWrap" style="display: none; margin-top: 16px">
+                <textarea class="textarea" id="practiceSubjectiveInput" placeholder="请输入你的解题思路或答案"></textarea>
+              </div>
+              <div class="action-row">
+                <button class="tool-btn" data-action="toggle-favorite">☆</button>
+                <button class="tool-btn" data-action="toggle-difficult">?</button>
+                <button class="tool-btn" data-action="save-practice-answer">☁</button>
+                <button class="button-soft" data-action="prev-practice-question">上一题</button>
+                <button class="button-primary" data-action="submit-practice-question">保存并下一题</button>
+              </div>
+              <div class="answer-panel" id="practiceFeedbackPanel"><div class="analysis" id="practiceFeedbackText"></div></div>
+            </div>
+          </section>
+          <section class="screen" data-screen="tasks">
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">作业与考试</h2>
+                <span class="badge primary">到期自动提交</span>
+              </div>
+              <div class="pill-tabs" id="taskTabs">
+                <button class="active" data-task-tab="homework">作业</button>
+                <button data-task-tab="exam">考试</button>
+              </div>
+            </div>
+
+            <div class="section" id="homeworkPanel">
+              <div class="timeline-card">
+                <div class="list-head">
+                  <div class="badge-row">
+                    <span class="badge red">待提交</span>
+                    <span class="badge blue">程序设计基础</span>
+                  </div>
+                  <span class="meta">截止 03-25 21:00</span>
+                </div>
+                <div class="paper-title">流程图与算法练习作业</div>
+                <div class="subtle">发布老师：陈老师 · 已答 5 / 10 题 · 主观题支持老师批改</div>
+                <div class="bar"><span id="homeworkProgressBar" style="width: 50%"></span></div>
+                <div class="action-row">
+                  <button class="button-soft" data-action="open-homework-answer">继续作业</button>
+                  <button class="button-line" data-action="view-homework-card">答题卡</button>
+                </div>
+              </div>
+              <div class="timeline-card">
+                <div class="list-head">
+                  <div class="badge-row">
+                    <span class="badge primary">作业要求</span>
+                    <span class="badge green" id="homeworkSubmitBadge">未提交</span>
+                  </div>
+                  <span class="meta" id="homeworkDeadlineText">需在 03-25 21:00 前完成</span>
+                </div>
+                <div class="paper-title">本次作业布置说明</div>
+                <div class="subtle" id="homeworkRequirementText">完成流程图基础题和算法简答题，主观题需要写出完整思路，提交后等待老师批改。</div>
+                <div class="action-row">
+                  <button class="button-line" data-action="view-homework-requirement">查看要求</button>
+                  <button class="button-soft" data-action="view-homework-status">查看状态</button>
+                </div>
+              </div>
+              <div class="timeline-card">
+                <div class="list-head">
+                  <div class="badge-row">
+                    <span class="badge blue">我的完成情况</span>
+                    <span class="badge orange" id="homeworkReviewBadge">待批改</span>
+                  </div>
+                  <span class="meta" id="homeworkCompletionText">当前完成度 50%</span>
+                </div>
+                <div class="paper-title">提交与批改</div>
+                <div class="subtle" id="homeworkStatusDetail">你当前还未正式提交，老师尚未开始批改。提交后可在这里查看批改结果与老师评语。</div>
+              </div>
+              <div class="timeline-card">
+                <div class="list-head">
+                  <div class="badge-row">
+                    <span class="badge orange">已过期</span>
+                    <span class="badge green">可申请补交</span>
+                  </div>
+                  <span class="meta" style="color: var(--red)">逾期 35 分钟</span>
+                </div>
+                <div class="paper-title">数学概率周练</div>
+                <div class="subtle">老师已开启补交通道，可提交补交申请并等待审批。</div>
+                <div class="action-row">
+                  <button class="button-line" data-action="apply-homework-late">申请补交</button>
+                  <button class="button-soft" data-route="mistakes">先看错题</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section" id="examPanel" style="display: none">
+              <div class="timeline-card">
+                <div class="list-head">
+                  <div class="badge-row">
+                    <span class="badge primary">考试时间内可进入</span>
+                    <span class="badge red">考试规则已启用</span>
+                  </div>
+                  <span class="meta">19:00 - 20:30</span>
+                </div>
+                <div class="paper-title">计算机基础阶段测验</div>
+                <div class="subtle">切屏超过 3 次自动提交；支持考试密码；断网后自动暂停并缓存答案。</div>
+                <div class="warning" style="margin-top: 14px">考试页将模拟切屏次数统计、自动保存、到时强制交卷和密码准入说明。</div>
+                <div class="action-row">
+                  <button class="button-soft" data-route="exam-guide">考试说明</button>
+                  <button class="button-primary" data-route="exam-guide">进入考试</button>
+                </div>
+              </div>
+              <div class="timeline-card">
+                <div class="list-head">
+                  <div class="badge-row">
+                    <span class="badge blue">在校考试</span>
+                    <span class="badge green" id="schoolExamStatusBadge">未参加</span>
+                  </div>
+                  <span class="meta" id="schoolExamTimeText">机房统一考试 · 第8周周五下午</span>
+                </div>
+                <div class="paper-title">校内统一机考安排</div>
+                <div class="subtle" id="schoolExamStatusText">考试地点：实训楼 302 机房。考试科目：计算机基础。当前尚未进入考试，考试开始后可在此查看作答与交卷状态。</div>
+                <div class="action-row">
+                  <button class="button-line" data-action="view-school-exam-detail">查看安排</button>
+                  <button class="button-soft" data-action="view-school-exam-status">查看状态</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="homework-answer">
+            <div class="section">
+              <div class="paper-card">
+                <div class="paper-head">
+                  <div class="badge-row">
+                    <span class="badge blue">作业答题</span>
+                    <span class="badge primary" id="homeworkProgressBadge">1 / 3</span>
+                  </div>
+                  <span class="meta">正在保存进度</span>
+                </div>
+                <div class="paper-title">流程图与算法练习作业</div>
+                <div class="meta">支持草稿纸、切题保存、重新进入恢复作答。</div>
+                <div class="analysis" style="margin-top: 14px">
+                  <strong>作业要求：</strong><span id="homeworkAnswerRequirement">完成基础题、判断题和 1 道简答题，简答题需写清思路；截止时间 03-25 21:00。</span>
+                </div>
+                <div class="notice" style="margin-top: 14px">
+                  <strong>当前状态：</strong><span id="homeworkAnswerStatus">未提交，老师未批改。你可以继续作答后再提交。</span>
+                </div>
+              </div>
+            </div>
+            <div class="question-card">
+              <div class="question-head">
+                <div>
+                  <div class="badge-row">
+                    <span class="badge blue" id="homeworkQuestionType">单选题</span>
+                    <span class="badge orange" id="homeworkQuestionDifficulty">基础</span>
+                  </div>
+                  <div class="question-title" id="homeworkQuestionTitle"></div>
+                </div>
+                <span class="meta" id="homeworkSavedText">草稿已保存</span>
+              </div>
+              <div id="homeworkObjectiveWrap"><div class="option-list" id="homeworkOptionList"></div></div>
+              <div id="homeworkSubjectiveWrap" style="display: none; margin-top: 16px">
+                <textarea class="textarea" id="homeworkSubjectiveInput" placeholder="请输入你的答案或思路，系统会自动保存"></textarea>
+              </div>
+              <div class="field" style="margin-top: 16px">
+                <label for="draftPad">草稿纸</label>
+                <textarea class="textarea" id="draftPad" placeholder="可记录运算过程或思路"></textarea>
+              </div>
+              <div class="action-row">
+                <button class="button-soft" data-action="prev-homework-question">上一题</button>
+                <button class="button-line" data-action="save-homework-answer">保存当前题</button>
+                <button class="button-primary" data-action="next-homework-question">下一题</button>
+              </div>
+              <div class="action-row">
+                <button class="button-primary" data-action="submit-homework" style="width: 100%">提交作业</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="exam-guide">
+            <div class="section">
+              <div class="paper-card">
+                <div class="paper-head">
+                  <div class="badge-row">
+                    <span class="badge primary">考试须知</span>
+                    <span class="badge red">切屏超 3 次自动交卷</span>
+                  </div>
+                  <span class="meta">模拟密码：202503</span>
+                </div>
+                <div class="paper-title">计算机基础阶段测验</div>
+                <div class="list-stack" style="margin-top: 14px">
+                  <div class="analysis">考试仅在规定时间内可进入，进入后系统开始计时，不支持补交。</div>
+                  <div class="analysis">禁止复制粘贴与截图，若网络中断会自动暂停并在恢复后继续。</div>
+                  <div class="analysis">如设备异常可联系老师申请重考，当前模拟页支持异常提醒和强制交卷展示。</div>
+                </div>
+                <div class="field">
+                  <label for="examPassword">输入考试密码</label>
+                  <input class="input" id="examPassword" value="202503" />
+                </div>
+                <div class="action-row">
+                  <button class="button-line" data-route="tasks">返回任务页</button>
+                  <button class="button-primary" data-action="enter-exam">开始考试</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="exam-answer">
+            <div class="section">
+              <div class="paper-card">
+                <div class="paper-head">
+                  <div class="badge-row">
+                    <span class="badge red">考试进行中</span>
+                    <span class="badge primary" id="examProgressBadge">1 / 2</span>
+                  </div>
+                  <span class="meta" id="examTimeLeft">剩余 44:20</span>
+                </div>
+                <div class="meta">当前切屏次数：<span id="examLeaveCount">0</span> / 3</div>
+                <div class="action-row">
+                  <button class="button-line" data-action="simulate-leave">模拟切屏</button>
+                  <button class="button-soft" data-action="save-exam-answer">保存答案</button>
+                  <button class="button-primary" data-action="submit-exam">交卷</button>
+                </div>
+              </div>
+            </div>
+            <div class="question-card">
+              <div class="question-head">
+                <div>
+                  <div class="badge-row">
+                    <span class="badge blue" id="examQuestionType">单选题</span>
+                    <span class="badge orange" id="examQuestionDifficulty">基础</span>
+                  </div>
+                  <div class="question-title" id="examQuestionTitle"></div>
+                </div>
+                <span class="meta">考试自动保存</span>
+              </div>
+              <div id="examObjectiveWrap"><div class="option-list" id="examOptionList"></div></div>
+              <div id="examSubjectiveWrap" style="display: none; margin-top: 16px">
+                <textarea class="textarea" id="examSubjectiveInput" placeholder="请输入你的作答内容"></textarea>
+              </div>
+              <div class="action-row">
+                <button class="button-soft" data-action="prev-exam-question">上一题</button>
+                <button class="button-line" data-action="next-exam-question">下一题</button>
+              </div>
+            </div>
+          </section>
+          <section class="screen" data-screen="mistakes">
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">错题本</h2>
+                <span class="badge green">支持批量整理</span>
+              </div>
+              <div class="card">
+                <div class="filter-row">
+                  <span class="chip blue">数学</span>
+                  <span class="chip primary">概率统计</span>
+                  <span class="chip red">概念不清</span>
+                  <span class="chip orange">计算失误</span>
+                </div>
+                <div class="mistake-toolbar">
+                  <label class="mistake-select">
+                    <input type="checkbox" id="toggleAllMistakes" />
+                    <span>全选当前错题</span>
+                  </label>
+                  <div class="action-row">
+                    <button class="button-line" data-action="remove-selected-mistakes">批量移除</button>
+                    <button class="button-soft" data-action="export-mistakes">导出图片</button>
+                    <button class="button-line" data-action="clear-mastered">移除已掌握</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="list-stack" id="mistakeList"></div>
+          </section>
+
+          <section class="screen" data-screen="resources">
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">资源中心</h2>
+                <span class="badge primary">按学科推荐</span>
+              </div>
+              <div class="card" style="margin-bottom: 12px;">
+                <div class="filter-row">
+                  <span class="chip blue">课件</span>
+                  <span class="chip primary">视频</span>
+                  <span class="chip green">知识笔记</span>
+                  <span class="chip orange">实训资料</span>
+                  <span class="chip red">试题资源</span>
+                  <span class="chip blue">试卷资源</span>
+                </div>
+              </div>
+              <div class="resource-grid" id="resourceGrid"></div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="analytics">
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">学习分析</h2>
+                <span class="badge primary">按学期统计</span>
+              </div>
+              <div class="stats-grid">
+                <div class="summary-card"><span class="helper">综合学习评分</span><strong>87</strong></div>
+                <div class="summary-card"><span class="helper">作业完成率</span><strong>91%</strong></div>
+                <div class="summary-card"><span class="helper">练习正确率</span><strong>78%</strong></div>
+                <div class="summary-card"><span class="helper">本学期学习时长</span><strong>62h</strong></div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">知识点掌握情况</h2>
+                <button class="link-btn" data-route="practice">去练习</button>
+              </div>
+              <div class="card">
+                <div class="item-row">
+                  <div>
+                    <strong>程序流程图</strong>
+                    <div class="subtle">掌握稳定，最近 3 次练习正确率较高</div>
+                  </div>
+                  <span class="badge green">熟练</span>
+                </div>
+                <div class="bar"><span style="width: 86%"></span></div>
+
+                <div class="item-row" style="margin-top: 16px">
+                  <div>
+                    <strong>算法三大结构</strong>
+                    <div class="subtle">部分掌握，简答题表述还可以继续加强</div>
+                  </div>
+                  <span class="badge orange">提升中</span>
+                </div>
+                <div class="bar"><span style="width: 68%"></span></div>
+
+                <div class="item-row" style="margin-top: 16px">
+                  <div>
+                    <strong>概率计算</strong>
+                    <div class="subtle">当前薄弱，建议优先复盘错题并做基础题</div>
+                  </div>
+                  <span class="badge red">薄弱</span>
+                </div>
+                <div class="bar"><span style="width: 46%"></span></div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">学期趋势</h2>
+                <span class="badge green">整体向上</span>
+              </div>
+              <div class="card">
+                <div class="subtle">按最近 7 个学习周统计你的学习投入与练习表现。</div>
+                <div class="trend-grid">
+                  <div class="trend-col"><div class="trend-bar" style="height: 46%"></div><div class="trend-label">第1周</div></div>
+                  <div class="trend-col"><div class="trend-bar" style="height: 52%"></div><div class="trend-label">第2周</div></div>
+                  <div class="trend-col"><div class="trend-bar" style="height: 58%"></div><div class="trend-label">第3周</div></div>
+                  <div class="trend-col"><div class="trend-bar" style="height: 64%"></div><div class="trend-label">第4周</div></div>
+                  <div class="trend-col"><div class="trend-bar" style="height: 71%"></div><div class="trend-label">第5周</div></div>
+                  <div class="trend-col"><div class="trend-bar" style="height: 76%"></div><div class="trend-label">第6周</div></div>
+                  <div class="trend-col"><div class="trend-bar" style="height: 84%"></div><div class="trend-label">第7周</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2 class="section-title">分析建议</h2>
+              </div>
+              <div class="insight-list">
+                <div class="insight-item">
+                  <strong>练习安排建议</strong>
+                  <div class="subtle">建议把“概率计算”和“算法三大结构”安排到晚自习前 30 分钟，先做基础题再做综合题。</div>
+                </div>
+                <div class="insight-item">
+                  <strong>错题复盘建议</strong>
+                  <div class="subtle">本周优先处理 5 道概率错题和 2 道流程图判断题，减少重复失分。</div>
+                </div>
+                <div class="insight-item">
+                  <strong>学期目标建议</strong>
+                  <div class="subtle">若保持当前节奏，预计下次月考程序设计基础可提升 6 到 10 分，数学稳定提升 4 分左右。</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="profile">
+            <div class="hero">
+              <div class="item-row">
+                <div>
+                  <div class="hero-title" style="font-size: 22px; margin: 0">江小唯</div>
+                  <div class="subtle">2024级计算机应用专业 · 24计算机1班</div>
+                </div>
+                <span class="badge green">学习状态稳定</span>
+              </div>
+              <div class="summary-grid">
+                <div class="summary-card"><span class="helper">学号</span><strong>241018</strong></div>
+                <div class="summary-card"><span class="helper">班主任</span><strong>陈老师</strong></div>
+                <div class="summary-card"><span class="helper">班级排名</span><strong>12</strong></div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="profile-row">
+                  <div>
+                    <strong>学习分析</strong>
+                    <div class="subtle">查看个人学习情况、知识点掌握和学期趋势</div>
+                  </div>
+                  <button class="button-soft" data-route="analytics">进入</button>
+                </div>
+                <div class="profile-row" style="margin-top: 14px">
+                  <div>
+                    <strong>消息提醒</strong>
+                    <div class="subtle">作业、考试、成绩、评语通知</div>
+                  </div>
+                  <span class="badge green">已开启</span>
+                </div>
+                <div class="profile-row" style="margin-top: 14px">
+                  <div>
+                    <strong>离线缓存</strong>
+                    <div class="subtle">已缓存 3 组练习和 4 份资料</div>
+                  </div>
+                  <button class="button-soft" data-action="refresh-cache">更新</button>
+                </div>
+                <div class="profile-row" style="margin-top: 14px">
+                  <div>
+                    <strong>客服与反馈</strong>
+                    <div class="subtle">支持截图与文字反馈</div>
+                  </div>
+                  <button class="button-soft" data-action="open-feedback">反馈</button>
+                </div>
+                <div class="action-row">
+                  <button class="button-line" id="logoutBtn" style="width: 100%">退出登录</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <nav class="bottom-nav hidden-nav" id="bottomNav">
+          <button class="nav-btn active" data-route="home"><span>⌂</span><span>首页</span></button>
+          <button class="nav-btn" data-route="practice"><span>✎</span><span>练习</span></button>
+          <button class="nav-btn" data-route="tasks"><span>▣</span><span>作业</span></button>
+          <button class="nav-btn" data-route="profile"><span>☺</span><span>我的</span></button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="drawer" id="sheet">
+      <div class="drawer-card" id="sheetContent"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="./dialogs.js"></script>
+    <script>
+      const STORAGE_KEY = "xiaowei-student-miniapp";
+      const mockResources = [
+        { id: "res-1", title: "流程图与算法讲解", meta: "PPT课件 · 程序设计基础", cover: "cover-blue", icon: "P" },
+        { id: "res-2", title: "概率计算专项视频", meta: "视频课程 · 15:42", cover: "cover-purple", icon: "▶" },
+        { id: "res-3", title: "Python 入门语法笔记", meta: "知识笔记 · 重点总结", cover: "cover-green", icon: "W" },
+        { id: "res-4", title: "计算机基础测试卷", meta: "试卷资源 · PDF解析", cover: "cover-red", icon: "PDF" },
+        { id: "res-5", title: "机房实训任务单", meta: "实训资料 · 操作步骤", cover: "cover-blue", icon: "训" },
+        { id: "res-6", title: "程序设计随堂练习", meta: "试题资源 · 20题", cover: "cover-purple", icon: "题" },
+        { id: "res-7", title: "Office 应用微课", meta: "视频课程 · 08:30", cover: "cover-green", icon: "课" },
+        { id: "res-8", title: "数学月考试卷", meta: "试卷资源 · 含评分标准", cover: "cover-red", icon: "卷" },
+      ];
+
+      const practiceQuestions = [
+        { id: "pq-1", type: "single", typeLabel: "单选题", difficulty: "基础", title: "在流程图中，表示“判断/分支”的常用图形是下面哪一个？", options: ["矩形", "菱形", "平行四边形", "圆形"], answer: 1, analysis: "判断语句在流程图中通常使用菱形表示，用于表达条件分支。" },
+        { id: "pq-2", type: "single", typeLabel: "单选题", difficulty: "提升", title: "一个口袋中有 5 个红球、3 个白球和 2 个黑球，任取 1 球，摸到红球的概率是多少？", options: ["0.2", "0.3", "0.5", "0.8"], answer: 2, analysis: "总球数为 10，红球 5 个，所以概率是 5 / 10 = 0.5。" },
+        { id: "pq-3", type: "subjective", typeLabel: "简答题", difficulty: "基础", title: "请简要说明顺序结构、选择结构、循环结构三种算法结构的区别。", answerText: "顺序结构按先后依次执行；选择结构根据条件决定执行路径；循环结构在满足条件时重复执行某些步骤。", analysis: "作答时重点写出三种结构的执行方式差异，语言清楚即可。" },
+      ];
+
+      const homeworkQuestions = [
+        { id: "hw-1", type: "single", typeLabel: "单选题", difficulty: "基础", title: "流程图中输入/输出通常使用哪种图形表示？", options: ["矩形", "平行四边形", "菱形", "圆角矩形"], answer: 1 },
+        { id: "hw-2", type: "subjective", typeLabel: "简答题", difficulty: "提升", title: "请写出一个判断学生成绩是否及格的算法思路。", answerText: "输入成绩，判断是否大于等于 60，若是则输出及格，否则输出不及格。" },
+        { id: "hw-3", type: "single", typeLabel: "判断题", difficulty: "基础", title: "程序中的循环结构只能使用 for 语句实现。", options: ["正确", "错误"], answer: 1 },
+      ];
+
+      const examQuestions = [
+        { id: "ex-1", type: "single", typeLabel: "单选题", difficulty: "基础", title: "在计算机中，最基本的信息单位是？", options: ["Byte", "Bit", "KB", "Word"], answer: 1 },
+        { id: "ex-2", type: "subjective", typeLabel: "简答题", difficulty: "提升", title: "请简述操作系统的两个主要作用。", answerText: "管理计算机硬件资源；为应用程序和用户提供运行环境与服务。" },
+      ];
+
+      const defaultState = {
+        user: { loggedIn: false, studentName: "江小唯", className: "24计算机1班", major: "计算机应用专业" },
+        currentScreen: "login",
+        practiceMode: "quick",
+        practiceCurrent: 0,
+        practiceAnswers: {},
+        practiceSavedAt: "",
+        practiceFavorites: [],
+        practiceDifficult: [],
+        selectedMistakeIds: [],
+        homeworkCurrent: 0,
+        homeworkAnswers: {},
+        homeworkDraft: "",
+        homeworkSubmitted: false,
+        homeworkReviewStatus: "待批改",
+        homeworkTeacherComment: "提交后老师会在这里反馈批改意见。",
+        examCurrent: 0,
+        examAnswers: {},
+        examLeaveCount: 0,
+        examSubmitted: false,
+        schoolExamJoined: false,
+        mistakes: [
+          { id: "m-1", source: "考试错题", title: "数学概率计算题", reason: "概念不清", desc: "把“至少 1 个红球”误解成“恰好 1 个红球”，遗漏 2 个红球的情况。" },
+          { id: "m-2", source: "练习错题", title: "流程图分支判断题", reason: "审题错误", desc: "把判断图形和平行四边形混淆，建议再看流程图图形规则。" },
+        ],
+      };
+      function cloneDefault() { return JSON.parse(JSON.stringify(defaultState)); }
+      function readState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          return { ...cloneDefault(), ...JSON.parse(raw) };
+        } catch (error) {
+          return cloneDefault();
+        }
+      }
+
+      const state = readState();
+      const screenTitles = {
+        login: ["登录", "进入 24计算机1班 的学习空间"],
+        home: ["首页", "优先完成练习、错题和今日作业"],
+        practice: ["练习", "支持快速刷题、模拟练习和限时练习"],
+        "practice-answer": ["练习答题", "退出后自动保存，可继续作答"],
+        tasks: ["作业", "查看待完成作业和考试任务"],
+        "homework-answer": ["作业答题", "支持草稿纸、自动保存和手动提交"],
+        "exam-guide": ["考试说明", "查看规则、输入考试密码后进入"],
+        "exam-answer": ["考试页", "考试中自动保存，异常行为会被记录"],
+        mistakes: ["错题本", "支持筛选、整理和重做薄弱题目"],
+        resources: ["资源中心", "学习资料、视频、PPT 和试卷推荐"],
+        analytics: ["学习分析", "查看个人学习情况、知识点掌握和学期趋势"],
+        profile: ["我的", "账号、设置、缓存和帮助反馈"],
+      };
+
+      const pageTitle = document.getElementById("pageTitle");
+      const pageSubtitle = document.getElementById("pageSubtitle");
+      const topbar = document.getElementById("topbar");
+      const bottomNav = document.getElementById("bottomNav");
+      const toast = document.getElementById("toast");
+      const sheet = document.getElementById("sheet");
+      const sheetContent = document.getElementById("sheetContent");
+      const dialogSystem = window.createDialogSystem({
+        toastEl: toast,
+        sheetEl: sheet,
+        sheetContentEl: sheetContent,
+      });
+      const showToast = dialogSystem.showToast;
+      const openSheet = dialogSystem.openSheet;
+
+      function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function route(screen) { state.currentScreen = screen; persist(); render(); }
+      function renderTopbar() {
+        const [title, subtitle] = screenTitles[state.currentScreen] || screenTitles.home;
+        pageTitle.textContent = title;
+        pageSubtitle.textContent = subtitle;
+        const hide = state.currentScreen === "login";
+        topbar.style.display = hide ? "none" : "flex";
+        bottomNav.classList.toggle("hidden-nav", hide);
+      }
+      function renderScreens() {
+        document.querySelectorAll(".screen").forEach((screen) => screen.classList.toggle("active", screen.dataset.screen === state.currentScreen));
+        document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.route === state.currentScreen));
+      }
+      function renderResources() {
+        const html = mockResources.map((item) => `
+          <div class="resource-card">
+            <div class="resource-cover ${item.cover}">${item.icon}</div>
+            <div class="resource-body">
+              <div class="resource-title">${item.title}</div>
+              <div class="resource-meta">${item.meta}</div>
+            </div>
+          </div>
+        `).join("");
+        document.getElementById("resourceGrid").innerHTML = html;
+        document.getElementById("homeResourceGrid").innerHTML = html;
+      }
+      function renderMistakes() {
+        const toggleAll = document.getElementById("toggleAllMistakes");
+        if (toggleAll) {
+          toggleAll.checked = !!state.mistakes.length && state.selectedMistakeIds.length === state.mistakes.length;
+        }
+        document.getElementById("mistakeList").innerHTML = state.mistakes.map((item) => `
+          <div class="mistake-card">
+            <div class="list-head">
+              <div class="badge-row">
+                <span class="badge blue">${item.source}</span>
+                <span class="badge red">${item.reason}</span>
+              </div>
+              <span class="meta">错题整理</span>
+            </div>
+            <div class="paper-title">${item.title}</div>
+            <div class="subtle">${item.desc}</div>
+            <label class="mistake-select">
+              <input type="checkbox" data-action="toggle-mistake-select" data-id="${item.id}" ${state.selectedMistakeIds.includes(item.id) ? "checked" : ""} />
+              <span>加入批量操作</span>
+            </label>
+            <div class="action-row">
+              <button class="button-soft" data-action="mistake-redo" data-id="${item.id}">重做</button>
+              <button class="button-line" data-action="mistake-remove" data-id="${item.id}">移除</button>
+              <button class="button-primary" data-action="mistake-push" data-id="${item.id}">智能推题</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      function renderHomeStats() {
+        const homeScreen = document.querySelector('.screen[data-screen="home"]');
+        homeScreen?.querySelector("#studentClassBadge") && (homeScreen.querySelector("#studentClassBadge").textContent = state.user.className);
+        homeScreen?.querySelector("#summaryHomework") && (homeScreen.querySelector("#summaryHomework").textContent = state.homeworkSubmitted ? "已提交 2 项待批阅" : "待批阅任务");
+        homeScreen?.querySelector("#summaryMistakes") && (homeScreen.querySelector("#summaryMistakes").textContent = `${state.mistakes.length + 7} 题`);
+        homeScreen?.querySelector("#summaryPractice") && (homeScreen.querySelector("#summaryPractice").textContent = `${Object.keys(state.practiceAnswers).length + 15} 题`);
+      }
+      function renderHomeworkStatus() {
+        const answeredCount = Object.keys(state.homeworkAnswers).filter((id) => {
+          const value = state.homeworkAnswers[id];
+          return value !== "" && value !== undefined && value !== null;
+        }).length;
+        const progress = Math.round((answeredCount / homeworkQuestions.length) * 100);
+        const submitBadge = document.getElementById("homeworkSubmitBadge");
+        const reviewBadge = document.getElementById("homeworkReviewBadge");
+        const deadlineText = document.getElementById("homeworkDeadlineText");
+        const completionText = document.getElementById("homeworkCompletionText");
+        const statusDetail = document.getElementById("homeworkStatusDetail");
+        const answerStatus = document.getElementById("homeworkAnswerStatus");
+        if (submitBadge) submitBadge.textContent = state.homeworkSubmitted ? "已提交" : "未提交";
+        if (reviewBadge) reviewBadge.textContent = state.homeworkReviewStatus;
+        if (deadlineText) deadlineText.textContent = state.homeworkSubmitted ? "已在 03-25 19:48 提交" : "需在 03-25 21:00 前完成";
+        if (completionText) completionText.textContent = `当前完成度 ${progress}%`;
+        if (statusDetail) {
+          statusDetail.textContent = state.homeworkSubmitted
+            ? `你已提交本次作业，老师批改状态：${state.homeworkReviewStatus}。${state.homeworkTeacherComment}`
+            : "你当前还未正式提交，老师尚未开始批改。提交后可在这里查看批改结果与老师评语。";
+        }
+        if (answerStatus) {
+          answerStatus.textContent = state.homeworkSubmitted
+            ? `已提交，当前批改状态：${state.homeworkReviewStatus}。${state.homeworkTeacherComment}`
+            : "未提交，老师未批改。你可以继续作答后再提交。";
+        }
+      }
+      function renderExamStatus() {
+        const badge = document.getElementById("schoolExamStatusBadge");
+        const time = document.getElementById("schoolExamTimeText");
+        const text = document.getElementById("schoolExamStatusText");
+        if (badge) badge.textContent = state.examSubmitted ? "已交卷" : (state.schoolExamJoined ? "考试中" : "未参加");
+        if (time) time.textContent = state.examSubmitted ? "已于周五 16:18 完成交卷" : "机房统一考试 · 第8周周五下午";
+        if (text) {
+          text.textContent = state.examSubmitted
+            ? "你已完成本次在校考试，可等待老师发布成绩与讲评。"
+            : state.schoolExamJoined
+            ? "你已进入考试，可在考试页继续作答并查看切屏记录、保存状态和交卷状态。"
+            : "考试地点：实训楼302机房。考试科目：计算机基础。当前尚未进入考试，考试开始后可在此查看作答与交卷状态。";
+        }
+      }
+      function practiceModeLabel() {
+        return { quick: "快速刷题", mock: "模拟练习", timed: "限时练习" }[state.practiceMode];
+      }
+      function renderPracticeScreen() {
+        document.getElementById("practiceModeBadge").textContent = practiceModeLabel();
+        document.getElementById("practiceSavedInfo").textContent = `已保存 ${Object.keys(state.practiceAnswers).length} / ${practiceQuestions.length} 题`;
+        document.getElementById("practiceAccuracy").textContent = `${Math.max(62, Math.round((Object.keys(state.practiceAnswers).length / practiceQuestions.length) * 100))}%`;
+        document.getElementById("practiceWeeklyCount").textContent = `${72 + Object.keys(state.practiceAnswers).length} 题`;
+        document.getElementById("practiceModeTip").textContent =
+          state.practiceMode === "quick" ? "当前模式：快速刷题。单题提交后立即查看答案与解析，适合课间碎片化练习。"
+          : state.practiceMode === "mock" ? "当前模式：模拟练习。整套题完成后统一看解析，更适合作业型训练。"
+          : "当前模式：限时练习。系统模拟限时做题场景，训练答题速度与稳定性。";
+        document.querySelectorAll("#practiceModeTabs button").forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === state.practiceMode));
+      }
+      function renderPracticeQuestion() {
+        const question = practiceQuestions[state.practiceCurrent];
+        document.getElementById("answerProgressBadge").textContent = `${state.practiceCurrent + 1} / ${practiceQuestions.length}`;
+        document.getElementById("practiceQuestionType").textContent = question.typeLabel;
+        document.getElementById("practiceQuestionDifficulty").textContent = question.difficulty;
+        document.getElementById("practiceQuestionTitle").textContent = question.title;
+        document.getElementById("questionSavedText").textContent = state.practiceSavedAt || "未提交";
+        document.getElementById("practiceFeedbackPanel").classList.remove("show");
+        if (question.type === "subjective") {
+          document.getElementById("practiceObjectiveWrap").style.display = "none";
+          document.getElementById("practiceSubjectiveWrap").style.display = "block";
+          document.getElementById("practiceSubjectiveInput").value = state.practiceAnswers[question.id] || "";
+        } else {
+          document.getElementById("practiceObjectiveWrap").style.display = "block";
+          document.getElementById("practiceSubjectiveWrap").style.display = "none";
+          const selected = state.practiceAnswers[question.id];
+          document.getElementById("practiceOptionList").innerHTML = question.options.map((option, index) => `
+            <button class="option ${selected === index ? "active" : ""}" data-practice-option="${index}">
+              <span class="option-code">${String.fromCharCode(65 + index)}</span>
+              <span>${option}</span>
+            </button>
+          `).join("");
+        }
+      }
+      function renderHomeworkQuestion() {
+        const question = homeworkQuestions[state.homeworkCurrent];
+        document.getElementById("homeworkProgressBadge").textContent = `${state.homeworkCurrent + 1} / ${homeworkQuestions.length}`;
+        document.getElementById("homeworkQuestionType").textContent = question.typeLabel;
+        document.getElementById("homeworkQuestionDifficulty").textContent = question.difficulty;
+        document.getElementById("homeworkQuestionTitle").textContent = question.title;
+        if (question.type === "subjective") {
+          document.getElementById("homeworkObjectiveWrap").style.display = "none";
+          document.getElementById("homeworkSubjectiveWrap").style.display = "block";
+          document.getElementById("homeworkSubjectiveInput").value = state.homeworkAnswers[question.id] || "";
+        } else {
+          document.getElementById("homeworkObjectiveWrap").style.display = "block";
+          document.getElementById("homeworkSubjectiveWrap").style.display = "none";
+          const selected = state.homeworkAnswers[question.id];
+          document.getElementById("homeworkOptionList").innerHTML = question.options.map((option, index) => `
+            <button class="option ${selected === index ? "active" : ""}" data-homework-option="${index}">
+              <span class="option-code">${String.fromCharCode(65 + index)}</span>
+              <span>${option}</span>
+            </button>
+          `).join("");
+        }
+        document.getElementById("draftPad").value = state.homeworkDraft || "";
+        document.getElementById("homeworkProgressBar").style.width = `${Math.round((Object.keys(state.homeworkAnswers).length / homeworkQuestions.length) * 100)}%`;
+      }
+      function renderExamQuestion() {
+        const question = examQuestions[state.examCurrent];
+        document.getElementById("examProgressBadge").textContent = `${state.examCurrent + 1} / ${examQuestions.length}`;
+        document.getElementById("examQuestionType").textContent = question.typeLabel;
+        document.getElementById("examQuestionDifficulty").textContent = question.difficulty;
+        document.getElementById("examQuestionTitle").textContent = question.title;
+        document.getElementById("examLeaveCount").textContent = state.examLeaveCount;
+        if (question.type === "subjective") {
+          document.getElementById("examObjectiveWrap").style.display = "none";
+          document.getElementById("examSubjectiveWrap").style.display = "block";
+          document.getElementById("examSubjectiveInput").value = state.examAnswers[question.id] || "";
+        } else {
+          document.getElementById("examObjectiveWrap").style.display = "block";
+          document.getElementById("examSubjectiveWrap").style.display = "none";
+          const selected = state.examAnswers[question.id];
+          document.getElementById("examOptionList").innerHTML = question.options.map((option, index) => `
+            <button class="option ${selected === index ? "active" : ""}" data-exam-option="${index}">
+              <span class="option-code">${String.fromCharCode(65 + index)}</span>
+              <span>${option}</span>
+            </button>
+          `).join("");
+        }
+      }
+      function renderTaskTabs() {
+        const active = document.querySelector("#taskTabs button.active").dataset.taskTab;
+        document.getElementById("homeworkPanel").style.display = active === "homework" ? "block" : "none";
+        document.getElementById("examPanel").style.display = active === "exam" ? "block" : "none";
+      }
+      function render() {
+        renderTopbar();
+        renderScreens();
+        renderResources();
+        renderMistakes();
+        renderHomeStats();
+        renderHomeworkStatus();
+        renderExamStatus();
+        renderPracticeScreen();
+        renderPracticeQuestion();
+        renderHomeworkQuestion();
+        renderExamQuestion();
+        renderTaskTabs();
+      }
+      function savePracticeAnswer(showTip = true) {
+        const question = practiceQuestions[state.practiceCurrent];
+        if (question.type === "subjective") state.practiceAnswers[question.id] = document.getElementById("practiceSubjectiveInput").value.trim();
+        state.practiceSavedAt = `已保存 ${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}`;
+        persist();
+        renderPracticeScreen();
+        renderPracticeQuestion();
+        if (showTip) showToast("练习进度已保存");
+      }
+      function saveHomeworkAnswer(showTip = true) {
+        const question = homeworkQuestions[state.homeworkCurrent];
+        if (question.type === "subjective") state.homeworkAnswers[question.id] = document.getElementById("homeworkSubjectiveInput").value.trim();
+        state.homeworkDraft = document.getElementById("draftPad").value;
+        persist();
+        renderHomeworkQuestion();
+        if (showTip) showToast("作业已自动保存");
+      }
+      function saveExamAnswer(showTip = true) {
+        const question = examQuestions[state.examCurrent];
+        if (question.type === "subjective") state.examAnswers[question.id] = document.getElementById("examSubjectiveInput").value.trim();
+        persist();
+        renderExamQuestion();
+        if (showTip) showToast("考试答案已保存");
+      }
+
+      document.addEventListener("click", (event) => {
+        const routeTarget = event.target.closest("[data-route]");
+        if (routeTarget) { route(routeTarget.dataset.route); return; }
+        const practiceOption = event.target.closest("[data-practice-option]");
+        if (practiceOption) {
+          state.practiceAnswers[practiceQuestions[state.practiceCurrent].id] = Number(practiceOption.dataset.practiceOption);
+          persist(); renderPracticeQuestion(); return;
+        }
+        const homeworkOption = event.target.closest("[data-homework-option]");
+        if (homeworkOption) {
+          state.homeworkAnswers[homeworkQuestions[state.homeworkCurrent].id] = Number(homeworkOption.dataset.homeworkOption);
+          persist(); renderHomeworkQuestion(); return;
+        }
+        const examOption = event.target.closest("[data-exam-option]");
+        if (examOption) {
+          state.examAnswers[examQuestions[state.examCurrent].id] = Number(examOption.dataset.examOption);
+          persist(); renderExamQuestion(); return;
+        }
+        const action = event.target.closest("[data-action]");
+        if (!action) return;
+        const type = action.dataset.action;
+        if (type === "open-practice-answer" || type === "continue-last-practice") route("practice-answer");
+        if (type === "reset-practice") { state.practiceCurrent = 0; state.practiceAnswers = {}; state.practiceSavedAt = ""; persist(); render(); showToast("练习已重置"); }
+        if (type === "save-practice-answer") savePracticeAnswer();
+        if (type === "submit-practice-question") {
+          const question = practiceQuestions[state.practiceCurrent];
+          savePracticeAnswer(false);
+          let message = question.analysis;
+          if (question.type !== "subjective") {
+            const selected = state.practiceAnswers[question.id];
+            message = selected === question.answer ? `回答正确。${question.analysis}` : `本题已记录为错题。${question.analysis}`;
+            if (selected !== question.answer && !state.mistakes.some((item) => item.id === `mistake-${question.id}`)) {
+              state.mistakes.unshift({ id: `mistake-${question.id}`, source: "练习错题", title: question.title, reason: "概念不清", desc: question.analysis });
+            }
+          }
+          document.getElementById("practiceFeedbackText").textContent = message;
+          document.getElementById("practiceFeedbackPanel").classList.add("show");
+          if (state.practiceCurrent < practiceQuestions.length - 1) state.practiceCurrent += 1;
+          persist();
+          setTimeout(renderPracticeQuestion, 300);
+          showToast("答案已保存");
+        }
+        if (type === "prev-practice-question") { savePracticeAnswer(false); state.practiceCurrent = Math.max(0, state.practiceCurrent - 1); persist(); renderPracticeQuestion(); }
+        if (type === "toggle-favorite") {
+          const id = practiceQuestions[state.practiceCurrent].id;
+          if (state.practiceFavorites.includes(id)) { state.practiceFavorites = state.practiceFavorites.filter((item) => item !== id); showToast("已取消收藏"); }
+          else { state.practiceFavorites.push(id); showToast("已收藏本题"); }
+          persist();
+        }
+        if (type === "toggle-difficult") {
+          const id = practiceQuestions[state.practiceCurrent].id;
+          if (state.practiceDifficult.includes(id)) { state.practiceDifficult = state.practiceDifficult.filter((item) => item !== id); showToast("已取消疑难标记"); }
+          else { state.practiceDifficult.push(id); showToast("已标记为疑难题"); }
+          persist();
+        }
+        if (type === "open-homework-answer") route("homework-answer");
+        if (type === "save-homework-answer") saveHomeworkAnswer();
+        if (type === "next-homework-question") { saveHomeworkAnswer(false); state.homeworkCurrent = Math.min(homeworkQuestions.length - 1, state.homeworkCurrent + 1); persist(); renderHomeworkQuestion(); showToast("已保存并切换下一题"); }
+        if (type === "prev-homework-question") { saveHomeworkAnswer(false); state.homeworkCurrent = Math.max(0, state.homeworkCurrent - 1); persist(); renderHomeworkQuestion(); }
+        if (type === "submit-homework") {
+          saveHomeworkAnswer(false);
+          state.homeworkSubmitted = true;
+          state.homeworkReviewStatus = "待批改";
+          state.homeworkTeacherComment = "老师尚未批改，请耐心等待。";
+          persist();
+          route("tasks");
+          showToast("作业提交成功");
+        }
+        if (type === "apply-homework-late") showToast("补交申请已提交，等待老师审批");
+        if (type === "view-homework-card") openSheet("答题卡", "当前作业共 3 题，已完成 2 题，未完成 1 题。这里可以继续扩展为题号跳转。");
+        if (type === "view-homework-requirement") openSheet("作业要求", "1. 完成流程图基础题与算法简答题。2. 简答题需写清思路。3. 请在 2026-03-25 21:00 前提交。4. 提交后老师会查看客观题得分和主观题作答。");
+        if (type === "view-homework-status") {
+          openSheet("作业状态", state.homeworkSubmitted ? `提交状态：已提交。批改状态：${state.homeworkReviewStatus}。${state.homeworkTeacherComment}` : "提交状态：未提交。当前仍可继续作答并在截止前提交。");
+        }
+        if (type === "enter-exam") {
+          if (document.getElementById("examPassword").value.trim() !== "202503") { showToast("考试密码错误"); return; }
+          state.schoolExamJoined = true;
+          persist();
+          route("exam-answer");
+        }
+        if (type === "save-exam-answer") saveExamAnswer();
+        if (type === "next-exam-question") { saveExamAnswer(false); state.examCurrent = Math.min(examQuestions.length - 1, state.examCurrent + 1); persist(); renderExamQuestion(); }
+        if (type === "prev-exam-question") { saveExamAnswer(false); state.examCurrent = Math.max(0, state.examCurrent - 1); persist(); renderExamQuestion(); }
+        if (type === "simulate-leave") {
+          state.examLeaveCount += 1; persist(); renderExamQuestion();
+          if (state.examLeaveCount >= 3) { state.examSubmitted = true; persist(); route("tasks"); showToast("切屏次数超限，考试已自动交卷"); }
+          else showToast(`已记录切屏 ${state.examLeaveCount} 次`);
+        }
+        if (type === "submit-exam") { saveExamAnswer(false); state.examSubmitted = true; persist(); route("tasks"); showToast("考试已交卷"); }
+        if (type === "view-school-exam-detail") openSheet("在校考试安排", "考试名称：计算机基础阶段测验。地点：实训楼302机房。时间：第8周周五 15:30 - 16:30。入场后需输入考试密码，结束后统一交卷。");
+        if (type === "view-school-exam-status") {
+          openSheet("在校考试状态", state.examSubmitted ? "当前状态：已交卷，等待成绩发布。" : state.schoolExamJoined ? "当前状态：考试中，可继续进入考试页面完成作答。" : "当前状态：未开始或尚未进入考试。");
+        }
+        if (type === "open-home-messages") {
+          openSheet("消息中心", "未读消息 4 条：1 条作业截止提醒、1 条成绩提醒、1 条老师评语、1 条班级公告。");
+        }
+        if (type === "open-favorites") {
+          openSheet("收藏题目", "你当前已收藏 6 道题，主要来自程序设计基础和数学概率模块，可继续扩展为收藏列表页面。");
+        }
+        if (type === "open-draft-paper") {
+          openSheet("草稿纸", "这里可扩展为独立草稿纸页面，支持输入临时思路、记录步骤和随手保存。");
+        }
+        if (type === "mistake-redo") { route("practice-answer"); showToast("已打开错题重做"); }
+        if (type === "mistake-remove") {
+          state.mistakes = state.mistakes.filter((item) => item.id !== action.dataset.id);
+          state.selectedMistakeIds = state.selectedMistakeIds.filter((id) => id !== action.dataset.id);
+          persist(); renderMistakes(); renderHomeStats(); showToast("已从错题本移除");
+        }
+        if (type === "mistake-push") showToast("已生成 6 题同类变式题");
+        if (type === "start-mistake-repractice") route("mistakes");
+        if (type === "export-mistakes") openSheet("错题导出", "当前前端页已模拟导出入口。后续可以接 canvas 导出为图片。");
+        if (type === "clear-mastered") {
+          state.mistakes = state.mistakes.slice(0, 1);
+          state.selectedMistakeIds = state.selectedMistakeIds.filter((id) => state.mistakes.some((item) => item.id === id));
+          persist(); renderMistakes(); renderHomeStats(); showToast("已清理部分已掌握错题");
+        }
+        if (type === "remove-selected-mistakes") {
+          if (!state.selectedMistakeIds.length) {
+            showToast("请先勾选要移除的错题");
+            return;
+          }
+          const selected = new Set(state.selectedMistakeIds);
+          state.mistakes = state.mistakes.filter((item) => !selected.has(item.id));
+          state.selectedMistakeIds = [];
+          persist(); renderMistakes(); renderHomeStats(); showToast("已批量移除所选错题");
+        }
+        if (type === "refresh-cache") showToast("离线缓存已更新");
+        if (type === "open-feedback") openSheet("问题反馈", "这里可以接入上传截图、填写描述、选择问题类型等表单能力。");
+      });
+
+      document.getElementById("loginSubmit").addEventListener("click", () => { state.user.loggedIn = true; state.currentScreen = "home"; persist(); render(); showToast("登录成功，欢迎回来"); });
+      document.getElementById("tourLogin").addEventListener("click", () => { state.user.loggedIn = false; state.currentScreen = "resources"; persist(); render(); showToast("已进入游客资源体验模式"); });
+      document.getElementById("logoutBtn").addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); Object.assign(state, cloneDefault()); render(); showToast("已退出登录"); });
+      document.getElementById("messageBtn").addEventListener("click", () => { if (state.currentScreen !== "login") openSheet("消息中心", "你有 4 条新消息：1 条作业提醒，1 条考试通知，1 条成绩发布，1 条老师评语。"); });
+      document.getElementById("resourceBtn").addEventListener("click", () => { if (state.currentScreen !== "login") route("resources"); });
+      dialogSystem.bindGlobalSearch(
+        () => document.getElementById("globalSearchInput")?.value || "",
+        () => showToast("先输入要搜索的内容"),
+        (keyword) => openSheet("全局搜索", `已搜索“${keyword}”。这里会联动知识点、题目、作业和错题结果，并支持一键跳转到对应模块。`)
+      );
+      document.querySelectorAll("#practiceModeTabs button").forEach((button) => button.addEventListener("click", () => { state.practiceMode = button.dataset.mode; persist(); renderPracticeScreen(); }));
+      document.querySelectorAll("#taskTabs button").forEach((button) => button.addEventListener("click", () => { document.querySelectorAll("#taskTabs button").forEach((item) => item.classList.remove("active")); button.classList.add("active"); renderTaskTabs(); }));
+      document.getElementById("practiceSubjectiveInput").addEventListener("input", () => savePracticeAnswer(false));
+      document.getElementById("homeworkSubjectiveInput").addEventListener("input", () => saveHomeworkAnswer(false));
+      document.getElementById("draftPad").addEventListener("input", () => saveHomeworkAnswer(false));
+      document.getElementById("examSubjectiveInput").addEventListener("input", () => saveExamAnswer(false));
+      document.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) return;
+        if (target.id === "toggleAllMistakes") {
+          state.selectedMistakeIds = target.checked ? state.mistakes.map((item) => item.id) : [];
+          persist();
+          renderMistakes();
+          return;
+        }
+        if (target.dataset.action === "toggle-mistake-select") {
+          const id = target.dataset.id;
+          if (target.checked) {
+            if (!state.selectedMistakeIds.includes(id)) state.selectedMistakeIds.push(id);
+          } else {
+            state.selectedMistakeIds = state.selectedMistakeIds.filter((item) => item !== id);
+          }
+          persist();
+          renderMistakes();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
